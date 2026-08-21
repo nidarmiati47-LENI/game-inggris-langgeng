@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Bahasa Inggris Kelas 3 SD</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #a8edd8 0%, #a8d8ea 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .game-card {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #ff6b6b;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #778ca3;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .progress-container {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #4cd137;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-number {
+            font-size: 14px;
+            font-weight: bold;
+            color: #4b6584;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .btn-option {
+            background-color: #f1f2f6;
+            border: 2px solid #dcdde1;
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2f3542;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-option:hover {
+            background-color: #eccc68;
+            border-color: #ffa502;
+            transform: translateY(-2px);
+        }
+        .btn-option.correct {
+            background-color: #2ed573 !important;
+            color: white !important;
+            border-color: #26af5f !important;
+        }
+        .btn-option.wrong {
+            background-color: #ff4757 !important;
+            color: white !important;
+            border-color: #d63031 !important;
+        }
+        .score-board {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2f3542;
+        }
+        .btn-restart {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.4);
+        }
+        .btn-restart:hover {
+            background-color: #ee5253;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <h1>English Quiz SD Kelas 3</h1>
+    <div class="subtitle">Semester 1 Fun Learning</div>
+
+    <div id="quiz-screen">
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="question-number" id="question-number">Soal 1 dari 20</div>
+        <div class="question-text" id="question-text">Memuat soal...</div>
+        <div class="options-grid" id="options-grid"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Selesai! 🎉</h2>
+        <p class="score-board" id="final-score">Skor Kamu: 0 / 100</p>
+        <p id="result-message"></p>
+        <button class="btn-restart" onclick="restartGame()">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    { q: "Apa bahasa Inggris dari 'Buku'?", options: ["Book", "Pencil", "Ruler", "Bag"], answer: 0 },
+    { q: "Warna pisang yang matang adalah ...", options: ["Red", "Yellow", "Blue", "Green"], answer: 1 },
+    { q: "Manusia memiliki ... mata (eyes).", options: ["One", "Two", "Three", "Four"], answer: 1 },
+    { q: "'Mother' dalam bahasa Indonesia artinya ...", options: ["Ayah", "Ibu", "Kakek", "Nenek"], answer: 1 },
+    { q: "Bahasa Inggris dari 'Pensil' adalah ...", options: ["Pen", "Pencil", "Eraser", "Sharpener"], answer: 1 },
+    { q: "Hewan 'Kucing' dalam bahasa Inggris adalah ...", options: ["Dog", "Cat", "Bird", "Fish"], answer: 1 },
+    { q: "Hasil dari 7 + 3 (Seven + Three) adalah ...", options: ["Eight", "Nine", "Ten", "Eleven"], answer: 2 },
+    { q: "Kita mendengarkan suara menggunakan ... (ears).", options: ["Eyes", "Ears", "Nose", "Mouth"], answer: 1 },
+    { q: "Bahasa Inggris dari 'Ayah' adalah ...", options: ["Brother", "Father", "Uncle", "Grandfather"], answer: 1 },
+    { q: "Warna langit pada siang hari yang cerah adalah ...", options: ["Blue", "Red", "Black", "Yellow"], answer: 0 },
+    { q: "Bahasa Inggris dari 'Penghapus' adalah ...", options: ["Ruler", "Pencil Case", "Eraser", "Crayon"], answer: 2 },
+    { q: "Buah apel umumnya berwarna ...", options: ["Purple", "Red", "Pink", "White"], answer: 1 },
+    { q: "Bahasa Inggris dari 'Tas' adalah ...", options: ["Bag", "Shoes", "Uniform", "Hat"], answer: 0 },
+    { q: "Kita mencium bau menggunakan ... (nose).", options: ["Nose", "Hand", "Foot", "Head"], answer: 0 },
+    { q: "'Brother' dalam bahasa Indonesia artinya ...", options: ["Saudara Perempuan", "Saudara Laki-laki", "Paman", "Bibi"], answer: 1 },
+    { q: "Angka '12' dalam bahasa Inggris adalah ...", options: ["Ten", "Eleven", "Twelve", "Thirteen"], answer: 2 },
+    { q: "Hewan yang menggonggong 'Guk guk' adalah ...", options: ["Dog", "Cat", "Duck", "Cow"], answer: 0 },
+    { q: "Bahasa Inggris dari 'Meja' adalah ...", options: ["Chair", "Table", "Door", "Window"], answer: 1 },
+    { q: "Bahasa Inggris dari 'Kursi' adalah ...", options: ["Chair", "Table", "Clock", "Map"], answer: 0 },
+    { q: "'Sister' dalam bahasa Indonesia artinya ...", options: ["Saudara Perempuan", "Saudara Laki-laki", "Ibu", "Nenek"], answer: 0 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let canAnswer = true;
+
+function loadQuestion() {
+    canAnswer = true;
+    const qData = quizData[currentQuestion];
+    
+    document.getElementById("question-number").innerText = `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+    document.getElementById("question-text").innerText = qData.q;
+    
+    const progress = ((currentQuestion + 1) / quizData.length) * 100;
+    document.getElementById("progress-bar").style.width = `${progress}%`;
+
+    const optionsContainer = document.getElementById("options-grid");
+    optionsContainer.innerHTML = "";
+
+    qData.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.classList.add("btn-option");
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(btn, index, qData.answer);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function selectOption(btn, selectedIndex, correctIndex) {
+    if (!canAnswer) return;
+    canAnswer = false;
+
+    if (selectedIndex === correctIndex) {
+        btn.classList.add("correct");
+        score += 5; // 20 soal * 5 = 100 poin maksimal
+    } else {
+        btn.classList.add("wrong");
+        const options = document.querySelectorAll(".btn-option");
+        options[correctIndex].classList.add("correct");
+    }
+
+    setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }, 1200);
+}
+
+function showResult() {
+    document.getElementById("quiz-screen").classList.add("hidden");
+    document.getElementById("result-screen").classList.remove("hidden");
+    
+    document.getElementById("final-score").innerText = `Skor Kamu: ${score} / 100`;
+    
+    let msg = "";
+    if (score >= 80) msg = "Luar biasa! Kamu sangat pintar! 🌟";
+    else if (score >= 60) msg = "Bagus! Tingkatkan lagi belajarnya ya! 👍";
+    else msg = "Jangan menyerah, ayo belajar lagi dan coba lagi! 💪";
+    
+    document.getElementById("result-message").innerText = msg;
+}
+
+function restartGame() {
+    currentQuestion = 0;
+    score = 0;
+    document.getElementById("result-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
